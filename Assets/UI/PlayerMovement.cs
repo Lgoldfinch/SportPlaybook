@@ -29,6 +29,10 @@ public class PlayerMovement : MonoBehaviour
         currentPositionInLine = Mathf.Clamp(currentPositionInLine, 0, listOfPoints.Count - 1);
 
         // Snap to the starting vertex immediately.
+        // Reset marker execution so repeated plays work without requiring a full scene reload.
+        if (runningLine.eventInfo != null)
+            runningLine.eventInfo.hasEventBeenMade = false;
+
         currentPositionX = listOfPoints[currentPositionInLine].x;
         currentPositionY = listOfPoints[currentPositionInLine].y;
         transform.position = listOfPoints[currentPositionInLine];
@@ -66,9 +70,12 @@ public class PlayerMovement : MonoBehaviour
         if (currentPositionInLine != runningLine.eventPositionInLine)
             return;
 
-        // The event execution is currently stubbed; we at least mark it as having happened.
-        runningLine.eventInfo.hasEventBeenMade = true;
-        //eventHandler.DoEvent(runningLine.eventInfo);
+        if (runningLine.eventInfo.hasEventBeenMade)
+            return;
+
+        // Execute the event associated with this line marker.
+        if (eventHandler != null)
+            eventHandler.DoEvent(runningLine.eventInfo);
     }
 
     private void UpdateFacing(List<Vector2> points, int currentIndex)

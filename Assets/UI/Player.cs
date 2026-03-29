@@ -9,6 +9,8 @@ public class Player : MonoBehaviour
     public  PlayerMovement playerMovement;
     public  int playerNumber;
     public  static bool isLookingForPassRecipient;
+    // Minimal gameplay state for pass events.
+    public static Player ballCarrier;
 
     public bool isLineBeingDrawn;
 

@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 
 public class RewindButtonScript : MonoBehaviour
 {
@@ -17,6 +17,10 @@ public class RewindButtonScript : MonoBehaviour
             playerMovement.currentPositionX = 0;
             playerMovement.currentPositionY = 0;
             playerMovement.currentPositionInLine = 0;
+
+            // Allow events to trigger again on the next play.
+            if (players[i].runningLine.eventInfo != null)
+                players[i].runningLine.eventInfo.hasEventBeenMade = false;
         }
     }
 }
