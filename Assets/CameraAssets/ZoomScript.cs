@@ -1,32 +1,28 @@
-﻿using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 
 public class ZoomScript : MonoBehaviour
 {
-    public float speed = 0.1f;
-    private float zoomSize = 110;
+    public float speed = 5f;
+    public float minZoomSize = 4f;
+    public float maxZoomSize = 30f;
+
+    private float zoomSize;
+    private Camera cachedCamera;
+
+    private void Awake()
+    {
+        cachedCamera = GetComponent<Camera>();
+        zoomSize = cachedCamera.orthographicSize;
+    }
 
     // Update is called once per frame
     void Update()
     {
-        if (Input.GetAxis("Mouse ScrollWheel") > 0)
-        {
-            if (zoomSize > 2)
-            {
-                zoomSize -= 5;
-            }
-        }
+        float scroll = Input.GetAxis("Mouse ScrollWheel");
+        if (Mathf.Abs(scroll) > 0.0001f)
+            zoomSize -= scroll * speed;
 
-       else if (Input.GetAxis("Mouse ScrollWheel") < 0)
-        {
-            if (zoomSize < 110)
-            { 
-                zoomSize += 5;
-            }
-
-        }
-
-        GetComponent<Camera>().orthographicSize = zoomSize;
+        zoomSize = Mathf.Clamp(zoomSize, minZoomSize, maxZoomSize);
+        cachedCamera.orthographicSize = zoomSize;
     }
 }

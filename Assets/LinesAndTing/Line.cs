@@ -79,19 +79,31 @@ public class Line : MonoBehaviour
 
     public void OnMouseDown()
     {
-        Debug.Log("lined?");
-        //var isPassMode = EventTypeHandler.currentDynamicEventType == (int)EventTypeHandler.DynamicEventTypes.pass;
+        // Only allow event placement while in event mode and for pass events for now.
+        if (!EventModeButtonScript.isEventModeEnabled)
+            return;
 
-        //if (Player.isLookingForPassRecipient) // ventModeButtonScript.isEventModeEnabled && isPassMode
-        //{
-        //    Vector2 clickedPosition = Camera.main.ScreenToWorldPoint(Input.mousePosition);
+        bool isPassMode = EventTypeHandler.currentDynamicEventType == (int)EventTypeHandler.DynamicEventTypes.pass;
+        if (!isPassMode)
+            return;
 
-        //    while (eventPositionInLine == 0) // this is to cover the possibility that the tolerance isn't large enough to catch the line. 
-        //    {
-        //        FindNearestPositionInLine(clickedPosition);
-        //        tolerance++;
-        //    }
-        //}
+        eventInfo = null;
+
+        Vector2 clickedPosition = Camera.main.ScreenToWorldPoint(PointerInput.PointerPosition);
+
+        // Try with increasing tolerance until we find a matching vertex.
+        float originalTolerance = tolerance;
+        for (int attempt = 0; attempt < 10; attempt++)
+        {
+            tolerance = originalTolerance + attempt * 0.25f;
+            FindNearestPositionInLine(clickedPosition);
+
+            if (eventInfo != null)
+                break;
+        }
+
+        // Restore tolerance to the authored value.
+        tolerance = originalTolerance;
     }
 
     private void FindNearestPositionInLine(Vector2 clickedPosition)
