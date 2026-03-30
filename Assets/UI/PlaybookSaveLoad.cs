@@ -30,7 +30,7 @@ public class PlaybookSaveLoad : MonoBehaviour
 {
     public string saveFileName = "last_play.json";
 
-    private string SavePath =>
+    private string LegacySavePath =>
         Path.Combine(Application.persistentDataPath, saveFileName);
 
     public void SavePlay()
@@ -48,18 +48,43 @@ public class PlaybookSaveLoad : MonoBehaviour
 
         var playData = new PlayData { players = playerData };
         var json = JsonUtility.ToJson(playData, true);
-        File.WriteAllText(SavePath, json);
+
+        if (!string.IsNullOrEmpty(PlaySessionContext.ActivePlayId))
+        {
+            PlayLibrary.EnsurePlaysDirectory();
+            File.WriteAllText(PlayLibrary.GetPlayFilePath(PlaySessionContext.ActivePlayId), json);
+            PlayLibrary.UpsertManifestEntry(PlaySessionContext.ActivePlayId, PlaySessionContext.DisplayName);
+        }
+        else
+        {
+            File.WriteAllText(LegacySavePath, json);
+        }
     }
 
     public void LoadPlay()
     {
+        string json = null;
+        if (!string.IsNullOrEmpty(PlaySessionContext.ActivePlayId))
+        {
+            var path = PlayLibrary.GetPlayFilePath(PlaySessionContext.ActivePlayId);
+            if (File.Exists(path))
+                json = File.ReadAllText(path);
+        }
+
+        if (json == null && File.Exists(LegacySavePath))
+            json = File.ReadAllText(LegacySavePath);
+
+        if (json == null)
+            return;
+
+        LoadPlayFromJson(json);
+    }
+
+    public void LoadPlayFromJson(string json)
+    {
         if (PlayerMenuScript.players == null || PlayerMenuScript.players.Length == 0)
             return;
 
-        if (!File.Exists(SavePath))
-            return;
-
-        var json = File.ReadAllText(SavePath);
         var playData = JsonUtility.FromJson<PlayData>(json);
         if (playData == null || playData.players == null)
             return;
@@ -95,7 +120,6 @@ public class PlaybookSaveLoad : MonoBehaviour
             if (lineCreator == null || lineCreator.linePrefab == null)
                 continue;
 
-            // Create the Line instance, then replace its points deterministically.
             lineCreator.MakeLine();
             var line = player.runningLine;
             if (line == null)
@@ -118,10 +142,8 @@ public class PlaybookSaveLoad : MonoBehaviour
                 line.eventInfo = null;
             }
 
-            // Stop mouse/touch updating while we loaded from JSON.
             lineCreator.activeLine = null;
 
-            // Place player on the first vertex and reset movement indices.
             player.transform.position = pp.points[0];
             player.playerMovement.currentPositionInLine = 0;
             player.playerMovement.currentPositionX = pp.points[0].x;
@@ -171,4 +193,3 @@ public class PlaybookSaveLoad : MonoBehaviour
         return data;
     }
 }
-

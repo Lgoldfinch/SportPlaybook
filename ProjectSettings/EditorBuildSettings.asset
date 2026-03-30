@@ -4,5 +4,11 @@
 EditorBuildSettings:
   m_ObjectHideFlags: 0
   serializedVersion: 2
-  m_Scenes: []
+  m_Scenes:
+  - enabled: 1
+    path: Assets/Scenes/HomePage.unity
+    guid: dbbaf1ac0e55b4efe8d94b1be179cd5b
+  - enabled: 1
+    path: Assets/Scenes/RugbyPitch.unity
+    guid: 2cf92b42ad5e648a5b96145ebfa9fa48
   m_configObjects: {}

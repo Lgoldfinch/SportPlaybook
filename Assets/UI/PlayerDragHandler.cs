@@ -1,5 +1,6 @@
 using System;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 public class PlayerDragHandler : MonoBehaviour
@@ -29,7 +30,7 @@ public class PlayerDragHandler : MonoBehaviour
         if (isBeingHeld == true)
         {
             Vector2 mousePos;
-            mousePos = Input.mousePosition;
+            mousePos = Mouse.current != null ? Mouse.current.position.ReadValue() : Vector2.zero;
             mousePos = Camera.main.WorldToScreenPoint(mousePos);
 
             gameObject.transform.localPosition = new Vector3(mousePos.x - startPosX, mousePos.y - startPosY);
@@ -38,10 +39,10 @@ public class PlayerDragHandler : MonoBehaviour
 
     private void OnMouseDown()
     {
-        if (Input.GetMouseButton(0))
+        if (Mouse.current != null && Mouse.current.leftButton.isPressed)
         {
             Vector2 mousePos;
-            mousePos = Input.mousePosition;
+            mousePos = Mouse.current.position.ReadValue();
             mousePos = Camera.main.ViewportToWorldPoint(mousePos);
 
             startPosX = mousePos.x - transform.localPosition.x;

@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 public class Player : MonoBehaviour
@@ -62,7 +63,7 @@ public class Player : MonoBehaviour
     public void OnMouseDown()
     {
         // Touch handling is done in Update; OnMouseDown will still fire when Unity emulates mouse.
-        if (Input.touchCount > 0)
+        if (Touchscreen.current != null && Touchscreen.current.primaryTouch.press.isPressed)
             return;
 
         if (drawAndEditScript != null && drawAndEditScript.isDrawAndEditMode)
