@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 public class ZoomScript : MonoBehaviour
 {
@@ -18,7 +19,7 @@ public class ZoomScript : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
-        float scroll = Input.GetAxis("Mouse ScrollWheel");
+        float scroll = Mouse.current != null ? Mouse.current.scroll.ReadValue().y : 0f;
         if (Mathf.Abs(scroll) > 0.0001f)
             zoomSize -= scroll * speed;
 

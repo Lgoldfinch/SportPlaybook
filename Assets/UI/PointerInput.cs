@@ -1,59 +1,67 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
 
-// Small helper for touch-first pointer handling without switching to the Input System.
+/// <summary>
+/// Pointer position and click state via the Input System (mouse + touch).
+/// </summary>
 public static class PointerInput
 {
+    static readonly List<RaycastResult> s_UiRaycastHits = new List<RaycastResult>(8);
     public static Vector2 PointerPosition
     {
         get
         {
-            if (Input.touchCount > 0)
-                return Input.GetTouch(0).position;
-
-            return Input.mousePosition;
+            if (Touchscreen.current != null && Touchscreen.current.primaryTouch.press.isPressed)
+                return Touchscreen.current.primaryTouch.position.ReadValue();
+            if (Mouse.current != null)
+                return Mouse.current.position.ReadValue();
+            return Vector2.zero;
         }
     }
 
     public static bool PointerDownThisFrame()
     {
-        if (Input.touchCount > 0)
-            return Input.GetTouch(0).phase == TouchPhase.Began;
-
-        return Input.GetMouseButtonDown(0);
+        if (Touchscreen.current != null && Touchscreen.current.primaryTouch.press.wasPressedThisFrame)
+            return true;
+        return Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame;
     }
 
     public static bool PointerUpThisFrame()
     {
-        if (Input.touchCount > 0)
-        {
-            var phase = Input.GetTouch(0).phase;
-            return phase == TouchPhase.Ended || phase == TouchPhase.Canceled;
-        }
-
-        return Input.GetMouseButtonUp(0);
+        if (Touchscreen.current != null && Touchscreen.current.primaryTouch.press.wasReleasedThisFrame)
+            return true;
+        return Mouse.current != null && Mouse.current.leftButton.wasReleasedThisFrame;
     }
 
     public static bool PointerIsHeld()
     {
-        if (Input.touchCount > 0)
-        {
-            var phase = Input.GetTouch(0).phase;
-            return phase == TouchPhase.Began || phase == TouchPhase.Moved || phase == TouchPhase.Stationary;
-        }
-
-        return Input.GetMouseButton(0);
+        if (Touchscreen.current != null && Touchscreen.current.primaryTouch.press.isPressed)
+            return true;
+        return Mouse.current != null && Mouse.current.leftButton.isPressed;
     }
 
+    /// <summary>
+    /// True if a uGUI raycast hits something at the current pointer position.
+    /// Uses <see cref="EventSystem.RaycastAll"/> because <see cref="EventSystem.IsPointerOverGameObject()"/>
+    /// is unreliable with <see cref="UnityEngine.InputSystem.UI.InputSystemUIInputModule"/> (mouse id / timing).
+    /// </summary>
     public static bool IsPointerOverUI()
     {
-        if (EventSystem.current == null)
+        var es = EventSystem.current;
+        if (es == null)
             return false;
 
-        if (Input.touchCount > 0)
-            return EventSystem.current.IsPointerOverGameObject(Input.GetTouch(0).fingerId);
+        var ped = new PointerEventData(es) { position = PointerPosition };
 
-        return EventSystem.current.IsPointerOverGameObject();
+        if (Touchscreen.current != null && Touchscreen.current.primaryTouch.press.isPressed)
+            ped.pointerId = Touchscreen.current.primaryTouch.touchId.ReadValue();
+        else
+            ped.pointerId = PointerInputModule.kMouseLeftId;
+
+        s_UiRaycastHits.Clear();
+        es.RaycastAll(ped, s_UiRaycastHits);
+        return s_UiRaycastHits.Count > 0;
     }
 }
-

@@ -1,4 +1,5 @@
-﻿using UnityEngine;
+using UnityEngine;
+using UnityEngine.InputSystem;
 
 public class CameraPanning : MonoBehaviour
 {
@@ -8,29 +9,36 @@ public class CameraPanning : MonoBehaviour
 
     void Update()
     {
+        var kb = Keyboard.current;
+        if (kb == null)
+            return;
+
         cameraPosition = transform.position;
 
-            if (Input.GetKeyDown("a") || Input.GetKey(KeyCode.LeftArrow))
-            {
-            if (cameraPosition.x <= -modulusMaxXValue) {}
-            else cameraPosition.x = cameraPosition.x - 5f;
-            }
-
-        if (Input.GetKeyDown("w") || Input.GetKey(KeyCode.UpArrow))
-            {
-            if (cameraPosition.y >= modulusMaxYValue) {}
-            else cameraPosition.y = cameraPosition.y + 5f;
+        if (kb.aKey.wasPressedThisFrame || kb.leftArrowKey.isPressed)
+        {
+            if (cameraPosition.x > -modulusMaxXValue)
+                cameraPosition.x -= 5f;
         }
-        if (Input.GetKeyDown("s") || Input.GetKey(KeyCode.DownArrow))
-            {
-            if (cameraPosition.y <= -modulusMaxYValue) {}
-            else cameraPosition.y = cameraPosition.y - 5f;
-            }
-        if (Input.GetKeyDown("d") || Input.GetKey(KeyCode.RightArrow))
-            {
-            if (cameraPosition.x >= modulusMaxXValue) {}
-            else cameraPosition.x = cameraPosition.x + 5f;
-            }
+
+        if (kb.wKey.wasPressedThisFrame || kb.upArrowKey.isPressed)
+        {
+            if (cameraPosition.y < modulusMaxYValue)
+                cameraPosition.y += 5f;
+        }
+
+        if (kb.sKey.wasPressedThisFrame || kb.downArrowKey.isPressed)
+        {
+            if (cameraPosition.y > -modulusMaxYValue)
+                cameraPosition.y -= 5f;
+        }
+
+        if (kb.dKey.wasPressedThisFrame || kb.rightArrowKey.isPressed)
+        {
+            if (cameraPosition.x < modulusMaxXValue)
+                cameraPosition.x += 5f;
+        }
+
         transform.position = cameraPosition;
     }
 }
