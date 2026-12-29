@@ -5,27 +5,15 @@ using UnityEngine.EventSystems;
 public class PlayerSpeedController : MonoBehaviour, IPointerUpHandler
 {
     private Slider slider;
-    public PlayerMovement playerMovement;
 
     private void Start()
     {
         slider = gameObject.GetComponent<Slider>();
     }
 
-    public void SetInitialMovementSpeed(float movementSpeed, PlayerMovement playerMovementScript)
+    public void OnPointerUp(PointerEventData eventData)
     {
-        slider.value = movementSpeed;
-        playerMovement = playerMovementScript;
-    }
-
-    public void OnPointerUp(PointerEventData eventData) // when the user releases the slider, set the players movement speed. 
-    {
-        if (playerMovement == null) return;
-        SetPlayerMovementSpeed(); 
-    }
-
-    private void SetPlayerMovementSpeed()
-    {
-        playerMovement.moveSpeed = slider.value;
+        foreach (var player in PlayerMenuScript.players)
+            player.playerMovement.moveSpeed = slider.value;
     }
 }

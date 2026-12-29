@@ -235,7 +235,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f4e3d2c1b0a9182736455647382910ab, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  pitchSceneName: RugbyPitch
+  pitchSceneName: RugbyPitch2
   playNameInput: {fileID: 910002004}
   createPlayButton: {fileID: 910000044}
   savedPlaysContent: {fileID: 910000081}

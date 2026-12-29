@@ -1,6 +1,5 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
-using UnityEngine.UI;
 
 public class Player : MonoBehaviour
 {
@@ -73,17 +72,9 @@ public class Player : MonoBehaviour
         }
     }
 
-    public void SetPlayerKitNumber()
-    {
-        Text text = gameObject.GetComponentInChildren<Text>();
-        text.text = playerNumber.ToString();
-    }
-
     public bool ModifyPlayerCollider(bool isDrawAndEditMode) //TODO reduce duplication between this and the collider deactivator in Line. 
     {
-        var actualLine = GetComponentInChildren<Line>();
-
-        if (actualLine == null) // cover possbility that the line hasn't been drawn yet.
+        if (runningLine == null) // cover possbility that the line hasn't been drawn yet.
         {
             if (isDrawAndEditMode)
             {

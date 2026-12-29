@@ -1,4 +1,5 @@
 ﻿using UnityEngine;
+using UnityEngine.UI;
 
 public class PlayerMenuScript : MonoBehaviour
 {
@@ -11,7 +12,10 @@ public class PlayerMenuScript : MonoBehaviour
         for (int i = 0; i <= players.Length - 1; i++)
         {
             players[i].playerNumber = i + 1;
-            players[i].SetPlayerKitNumber();
+
+            var kitNumber = players[i].GetComponentInChildren<Text>();
+            if (kitNumber != null)
+                kitNumber.text = players[i].playerNumber.ToString();
         }
     }
 

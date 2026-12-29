@@ -20,7 +20,7 @@ unity build --target StandaloneOSX --output Builds/SportPlaybook.app   # player 
 - `unity recompile` and `unity command` need an open Editor that has loaded `com.unity.pipeline`. If `unity status` lists nothing while Unity is open, ask the user to focus the Unity window. The `unity-pipeline` skill covers these commands in depth.
 - `unity test` and `unity build` start their own Editor, and Unity allows one Editor per project.
 - Tests can reference `SportPlaybook.Core` (`Assets/Core`) but not `Assembly-CSharp`, which holds all other game code. EditMode tests are in `Assets/Tests/EditMode`.
-- EditMode tests fail with "An unexpected error happened while running tests" while the Editor is in Play Mode. Wait for the user to leave Play Mode, or ask them to.
+- EditMode tests fail with "An unexpected error happened while running tests" while the Editor is in Play Mode. Wait for the user to leave Play Mode, or ask them to. Starting Play Mode right after a test run causes the same error, so let the runner finish first.
 - `CorruptManifestIsBackedUpAndLogged` logs a "manifest is corrupt" error on purpose, so ignore that one in the console after a test run.
 
 With no connected Editor, type-check using Unity's bundled compiler. It covers `Assembly-CSharp` only and reuses the file list from the last Editor compile, so changes to `Assets/Core`, tests and newly added scripts are missed:
@@ -52,10 +52,8 @@ Report any step that could not be run, such as the console check with no Editor 
 ### Scenes
 
 - `HomePage` lists, creates and deletes plays, then loads the pitch scene named in `LandingPageController.pitchSceneName`.
-- `RugbyPitch` is the pitch scene in the build settings. It has the event, rewind and speed controls and `PitchSessionBootstrap`, but its `Players.prefab` holds UI slots with no `Player` components.
-- `RugbyPitch2` is outside the build settings. It has a working `Player` and the draw/edit button, but no `PlayerMenuScript`, so the code that reads `PlayerMenuScript.players` finds nothing.
-
-Neither pitch scene supports the full flow, so check which one a feature is wired into before changing or testing it.
+- `RugbyPitch2` is the pitch scene in the build. `OnFieldPlayers` carries `PlayerMenuScript` and holds the `Player` instances; its `passerOfBall` is the first ball carrier. The `ListOfPlayers` grid is only images, with no dragging or resetting yet.
+- `RugbyPitch` is the old pitch scene, kept for reference and outside the build. It has no `Player` components.
 
 ### Drawing and playback
 
@@ -63,7 +61,7 @@ Each `Player.prefab` carries `Player`, `PlayerMovement`, `LineCreator`, `LineDes
 
 1. `Player` detects the press and calls `LineCreator.MakeLine`, which instantiates `Line.prefab` as a child and sets `Player.runningLine`.
 2. `LineCreator.Update` feeds pointer positions to `Line`, which owns the points, the `LineRenderer` and the `EdgeCollider2D`.
-3. In event mode, clicking a line stores an `EventInformation` and vertex index on that `Line`. Only pass events can be placed.
+3. In event mode, while draw/edit mode is on (which enables line colliders), clicking a line stores an `EventInformation` and the nearest vertex index on that `Line`. Only pass events can be placed.
 4. `PlayButtonScript.LightTheBeacons` calls `Player.GondorCallsForAid` on each player, which starts the `PlayerMovement.MusterTheRohirrim` coroutine. It walks the points and triggers `LineBasedEvent.DoEvent` at the event's vertex.
 
 Shared state is static: `PlayerMenuScript.players`, `Player.ballCarrier`, `EventModeButtonScript.isEventModeEnabled` and the current type in `EventTypeHandler`.
@@ -72,12 +70,11 @@ Shared state is static: `PlayerMenuScript.players`, `Player.ballCarrier`, `Event
 
 - `PlayStore` (Core) reads and writes the manifest, `manifest.json` (names and timestamps), and creates and deletes `<id>.json` play files in the folder it is given. `PlayLibrary` wraps it with the real folder, `Plays` under `Application.persistentDataPath`, and the current time.
 - `PlaySessionContext` (static) carries the active play and its JSON from `HomePage` to the pitch. `PitchSessionBootstrap` waits one frame for `PlayerMenuScript.Start` to fill `players`, then applies the JSON through `PlaybookSaveLoad`.
-- `PlaybookSaveLoad` converts between scene objects and `PlayData`, matching players by `playerNumber`. No button or code calls `SavePlay` yet.
+- `PlaybookSaveLoad` converts between scene objects and `PlayData`, matching players by `playerNumber`. The Save button calls `SavePlay`. Only lines and their events are saved, so a player without a line loads at the scene's default position.
 
 ## Gotchas
 
-- Read pointer input through `PointerInput`, which handles mouse and touch. The project uses only the Input System package, so `UnityEngine.Input` throws. `InputSystemUiEnsure` replaces legacy UI input modules at runtime.
-- `Player.prefab` serializes `runningLine` as the `Line.prefab` asset. A player who has not drawn can therefore have a non-null `runningLine` whose `GetLine()` returns null.
+- Read pointer input through `PointerInput`, which handles mouse and touch. The project uses only the Input System package, so `UnityEngine.Input` throws, and `OnMouseDown` did not fire for simulated Input System clicks. `InputSystemUiEnsure` replaces legacy UI input modules at runtime.
 - `Destroy` takes effect at the end of the frame, so `GetComponentInChildren<Line>()` still finds a line just removed by `LineDestroyer.DeleteLine`, while `Player.runningLine` is already null.
 - Buttons call methods by name from scene and prefab YAML. Before renaming or deleting a public method, search `*.unity` and `*.prefab` for it.
 - Move or rename assets together with their `.meta` files, because scenes reference scripts by the GUID stored there.

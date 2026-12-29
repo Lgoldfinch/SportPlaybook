@@ -8,7 +8,6 @@ public class Line : MonoBehaviour
     public EdgeCollider2D edgeCollider;
     public float lineSpacing;
     public GameObject player;
-    public float tolerance;
     private List<Vector2> points;
     public int eventPositionInLine;
     public GameObject EventTypeButton;
@@ -77,63 +76,30 @@ public class Line : MonoBehaviour
         }
     }
 
-    public void OnMouseDown()
+    private void Update()
     {
         // Only allow event placement while in event mode and for pass events for now.
-        if (!EventModeButtonScript.isEventModeEnabled)
+        if (!EventModeButtonScript.isEventModeEnabled || !PointerInput.PointerDownThisFrame())
             return;
 
         bool isPassMode = EventTypeHandler.currentDynamicEventType == (int)EventTypeHandler.DynamicEventTypes.pass;
-        if (!isPassMode)
+        if (!isPassMode || PointerInput.IsPointerOverUI())
             return;
 
-        eventInfo = null;
-
         Vector2 clickedPosition = Camera.main.ScreenToWorldPoint(PointerInput.PointerPosition);
-
-        // Try with increasing tolerance until we find a matching vertex.
-        float originalTolerance = tolerance;
-        for (int attempt = 0; attempt < 10; attempt++)
-        {
-            tolerance = originalTolerance + attempt * 0.25f;
-            FindNearestPositionInLine(clickedPosition);
-
-            if (eventInfo != null)
-                break;
-        }
-
-        // Restore tolerance to the authored value.
-        tolerance = originalTolerance;
+        if (edgeCollider.enabled && edgeCollider.OverlapPoint(clickedPosition))
+            PlaceEvent(clickedPosition);
     }
 
-    private void FindNearestPositionInLine(Vector2 clickedPosition)
+    private void PlaceEvent(Vector2 clickedPosition)
     {
         var playerMenuScript = GetComponentInParent<PlayerMenuScript>();
         var lineBasedEvent = GetComponent<LineBasedEvent>();
 
-        var clickLocationX = clickedPosition.x;
-        var clickLocationY = clickedPosition.y;
-
-        var x1 = clickLocationX + tolerance;
-        var x2 = clickLocationX - tolerance;
-
-        var y1 = clickLocationY + tolerance;
-        var y2 = clickLocationY - tolerance;
-
-        for (int i = 0; i < lineRenderer.positionCount - 1; i++)
-        {
-            var pointsX = points[i].x;
-            var pointsY = points[i].y;
-
-            if (x2 <= pointsX && pointsX <= x1 && y2 <= pointsY && pointsY <= y1)
-            {
-                eventPositionInLine = i;
-                eventInfo = lineBasedEvent.MakeEvent(playerMenuScript.passerOfBall);
-                lineBasedEvent.MakeMarker(i, points);
-                Player.isLookingForPassRecipient = false;
-                break;
-            }
-        }
+        eventPositionInLine = RunningLineGeometry.NearestPointIndex(points, clickedPosition);
+        eventInfo = lineBasedEvent.MakeEvent(playerMenuScript.passerOfBall);
+        lineBasedEvent.MakeMarker(eventPositionInLine, points);
+        Player.isLookingForPassRecipient = false;
     }
 
     public bool ModifyLineCollider(bool isDrawAndEditMode)
