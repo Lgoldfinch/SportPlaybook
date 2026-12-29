@@ -52,8 +52,7 @@ Report any step that could not be run, such as the console check with no Editor 
 ### Scenes
 
 - `HomePage` lists, creates and deletes plays, then loads the pitch scene named in `LandingPageController.pitchSceneName`.
-- `RugbyPitch2` is the pitch scene in the build. `OnFieldPlayers` carries `PlayerMenuScript` and holds the `Player` instances; its `passerOfBall` is the first ball carrier. The `ListOfPlayers` grid is only images, with no dragging or resetting yet.
-- `RugbyPitch` is the old pitch scene, kept for reference and outside the build. It has no `Player` components.
+- `RugbyPitch` is the pitch scene in the build. `OnFieldPlayers` carries `PlayerMenuScript` and holds the `Player` instances; its `passerOfBall` is the first ball carrier. The `ListOfPlayers` grid is only images, with no dragging or resetting yet.
 
 ### Drawing and playback
 
