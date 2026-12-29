@@ -10,6 +10,7 @@ public class LandingPageController : MonoBehaviour
 {
     [SerializeField] string pitchSceneName = "RugbyPitch";
     [SerializeField] InputField playNameInput;
+    [SerializeField] GameObject playNameError;
     [SerializeField] Button createPlayButton;
     [SerializeField] RectTransform savedPlaysContent;
     [SerializeField] SavedPlayListRowView rowPrefab;
@@ -18,6 +19,8 @@ public class LandingPageController : MonoBehaviour
     {
         if (createPlayButton != null)
             createPlayButton.onClick.AddListener(OnCreateNewPlay);
+
+        playNameInput.onValueChanged.AddListener(_ => playNameError.SetActive(false));
     }
 
     void OnEnable()
@@ -46,7 +49,7 @@ public class LandingPageController : MonoBehaviour
         var name = SanitizePlayName(raw);
         if (string.IsNullOrEmpty(name))
         {
-            Debug.LogWarning("Enter a play name.");
+            playNameError.SetActive(true);
             return;
         }
 
