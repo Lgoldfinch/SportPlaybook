@@ -41,7 +41,7 @@ public class Player : MonoBehaviour
         if (drawAndEditScript == null || lineCreatorScript == null)
             return;
 
-        if (!drawAndEditScript.isDrawAndEditMode)
+        if (!drawAndEditScript.isDrawAndEditMode || EventModeButtonScript.isEventModeEnabled)
             return;
 
         if (!isLineBeingDrawn && PointerInput.PointerDownThisFrame() && IsPointerOverThisPlayer())
@@ -51,10 +51,18 @@ public class Player : MonoBehaviour
         }
     }
 
+    public void StopRun()
+    {
+        StopAllCoroutines();
+    }
+
     public void GondorCallsForAid()
     {
+        StopRun();
+
         if (lineCreatorScript.lineExists)
         {
+            playerMovement.currentPositionInLine = 0;
             StartCoroutine(playerMovement.MusterTheRohirrim(runningLine.GetLine()));
         }
     }
@@ -65,7 +73,7 @@ public class Player : MonoBehaviour
         if (Touchscreen.current != null && Touchscreen.current.primaryTouch.press.isPressed)
             return;
 
-        if (drawAndEditScript != null && drawAndEditScript.isDrawAndEditMode)
+        if (drawAndEditScript != null && drawAndEditScript.isDrawAndEditMode && !EventModeButtonScript.isEventModeEnabled)
         {
             isLineBeingDrawn = true;
             lineCreatorScript.MakeLine();

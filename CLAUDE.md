@@ -60,8 +60,8 @@ Each `Player.prefab` carries `Player`, `PlayerMovement`, `LineCreator`, `LineDes
 
 1. `Player` detects the press and calls `LineCreator.MakeLine`, which instantiates `Line.prefab` as a child and sets `Player.runningLine`.
 2. `LineCreator.Update` feeds pointer positions to `Line`, which owns the points, the `LineRenderer` and the `EdgeCollider2D`.
-3. In event mode, while draw/edit mode is on (which enables line colliders), clicking a line stores an `EventInformation` and the nearest vertex index on that `Line`. Only pass events can be placed.
-4. `PlayButtonScript.LightTheBeacons` calls `Player.GondorCallsForAid` on each player, which starts the `PlayerMovement.MusterTheRohirrim` coroutine. It walks the points and triggers `LineBasedEvent.DoEvent` at the event's vertex.
+3. In event mode, while draw/edit mode is on (which enables line colliders), clicking a line stores an `EventInformation` and the nearest vertex index on that `Line`. Drawing is off while event mode is on, so a click near a player cannot replace their line. Only pass events can be placed.
+4. `PlayButtonScript.LightTheBeacons` calls `Player.GondorCallsForAid` on each player, which starts the `PlayerMovement.MusterTheRohirrim` coroutine. Play always restarts from the first point, and both Play and Rewind stop the current run through `Player.StopRun`. The coroutine walks the points and triggers `LineBasedEvent.DoEvent` at the event's vertex.
 
 Shared state is static: `PlayerMenuScript.players`, `Player.ballCarrier`, `EventModeButtonScript.isEventModeEnabled` and the current type in `EventTypeHandler`.
 

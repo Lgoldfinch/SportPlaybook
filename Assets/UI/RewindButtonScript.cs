@@ -8,6 +8,8 @@ public class RewindButtonScript : MonoBehaviour
 
         for (int i = 0; i <= players.Length - 1; i++)
         {
+            players[i].StopRun();
+
             if (players[i].runningLine == null) continue;
 
             var points = players[i].runningLine.GetLine();
