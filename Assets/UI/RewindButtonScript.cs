@@ -8,9 +8,12 @@ public class RewindButtonScript : MonoBehaviour
 
         for (int i = 0; i <= players.Length - 1; i++)
         {
-            if (players[i].runningLine == null) break;
+            if (players[i].runningLine == null) continue;
 
-            var beginningOfRunningLine = players[i].runningLine.GetLine().ToArray()[0];
+            var points = players[i].runningLine.GetLine();
+            if (points == null || points.Count == 0) continue;
+
+            var beginningOfRunningLine = points[0];
             var playerMovement = players[i].playerMovement;
 
             players[i].transform.position = beginningOfRunningLine;
