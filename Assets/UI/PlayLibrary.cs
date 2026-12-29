@@ -51,9 +51,11 @@ public static class PlayLibrary
             var m = JsonUtility.FromJson<PlayManifest>(json);
             return m ?? new PlayManifest();
         }
-        catch (Exception e)
+        catch (ArgumentException e)
         {
-            Debug.LogWarning($"PlayLibrary: could not read manifest: {e.Message}");
+            var backupPath = Path.Combine(PlaysDirectory, $"manifest.corrupt-{DateTime.UtcNow.Ticks}.json");
+            File.Move(ManifestPath, backupPath);
+            Debug.LogError($"PlayLibrary: manifest is corrupt, kept a copy at {backupPath}: {e.Message}");
             return new PlayManifest();
         }
     }
@@ -62,7 +64,13 @@ public static class PlayLibrary
     {
         EnsurePlaysDirectory();
         var json = JsonUtility.ToJson(manifest, true);
-        File.WriteAllText(ManifestPath, json);
+        var tempPath = ManifestPath + ".tmp";
+        File.WriteAllText(tempPath, json);
+
+        if (File.Exists(ManifestPath))
+            File.Replace(tempPath, ManifestPath, null);
+        else
+            File.Move(tempPath, ManifestPath);
     }
 
     public static List<PlayManifestEntry> GetEntriesSortedNewestFirst()
