@@ -19,9 +19,11 @@ unity build --target StandaloneOSX --output Builds/SportPlaybook.app   # player 
 
 - `unity recompile` and `unity command` need an open Editor that has loaded `com.unity.pipeline`. If `unity status` lists nothing while Unity is open, ask the user to focus the Unity window. The `unity-pipeline` skill covers these commands in depth.
 - `unity test` and `unity build` start their own Editor, and Unity allows one Editor per project.
-- The project has no tests, asmdefs or linter yet. Game code compiles into `Assembly-CSharp`, which test assemblies cannot reference, so the first tests also need an asmdef for the game code.
+- Tests can reference `SportPlaybook.Core` (`Assets/Core`) but not `Assembly-CSharp`, which holds all other game code. EditMode tests are in `Assets/Tests/EditMode`.
+- EditMode tests fail with "An unexpected error happened while running tests" while the Editor is in Play Mode. Wait for the user to leave Play Mode, or ask them to.
+- `CorruptManifestIsBackedUpAndLogged` logs a "manifest is corrupt" error on purpose, so ignore that one in the console after a test run.
 
-With no connected Editor, type-check using Unity's bundled compiler. It reuses the file list from the last Editor compile, so scripts added since then are missed:
+With no connected Editor, type-check using Unity's bundled compiler. It covers `Assembly-CSharp` only and reuses the file list from the last Editor compile, so changes to `Assets/Core`, tests and newly added scripts are missed:
 
 ```bash
 OUT=$(mktemp -d)
@@ -33,13 +35,13 @@ grep -vE '^[-/](out|refout|analyzer|additionalfile|generatedfilesout)' Library/B
 ## Conventions
 
 - Change scenes and prefabs through the `unity` CLI or Editor APIs, which keep file IDs and references valid. Treat their YAML as read-only: search it, never edit it. If no Editor is connected, ask the user to open one.
-- Put new game logic in plain C# classes that EditMode tests can call directly, and keep MonoBehaviours to input, scene references and calls into that logic. When the first tests are added, move this logic into its own asmdef.
+- Put new game logic in plain C# classes in `Assets/Core`, with EditMode tests, and keep MonoBehaviours to input, scene references and calls into that logic. Pass in file paths and the current time, so tests never touch real saved plays.
 - Stay on the existing stack: the Built-in Render Pipeline, uGUI for UI, the Input System package, and coroutines for work that spans frames. Ask before introducing an alternative.
 
 ## Definition of done
 
 1. The code compiles: `unity recompile`, or the type-check above when no Editor is connected.
-2. EditMode tests pass, once the project has tests.
+2. EditMode tests pass.
 3. The Editor console shows no errors.
 4. The user has a short list of visuals and interactions to check by hand, if the change affects any.
 
@@ -68,7 +70,7 @@ Shared state is static: `PlayerMenuScript.players`, `Player.ballCarrier`, `Event
 
 ### Saving
 
-- `PlayLibrary` owns the files: `Plays/manifest.json` (names and timestamps) and `Plays/<id>.json` under `Application.persistentDataPath`.
+- `PlayStore` (Core) reads and writes the manifest, `manifest.json` (names and timestamps), and creates and deletes `<id>.json` play files in the folder it is given. `PlayLibrary` wraps it with the real folder, `Plays` under `Application.persistentDataPath`, and the current time.
 - `PlaySessionContext` (static) carries the active play and its JSON from `HomePage` to the pitch. `PitchSessionBootstrap` waits one frame for `PlayerMenuScript.Start` to fill `players`, then applies the JSON through `PlaybookSaveLoad`.
 - `PlaybookSaveLoad` converts between scene objects and `PlayData`, matching players by `playerNumber`. No button or code calls `SavePlay` yet.
 
