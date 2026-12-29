@@ -9,6 +9,6 @@ EditorBuildSettings:
     path: Assets/Scenes/HomePage.unity
     guid: dbbaf1ac0e55b4efe8d94b1be179cd5b
   - enabled: 1
-    path: Assets/Scenes/RugbyPitch2.unity
+    path: Assets/Scenes/RugbyPitch.unity
     guid: e83283a26123a462798190dd0aed7ab3
   m_configObjects: {}
